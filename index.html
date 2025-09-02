@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CARBON MAN — ระบบติดตามคาร์บอนฟุตปริ้นต์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --bg:#f1f3f1;
+    --card:#B0C3AE;
+    --deep:#2c4a3b;
+    --brand:#597b57;
+    --brand-2:#7FA87D;
+    --stroke:#e6e6e6;
+    --text:#2c3e50;
+  }
+  body{
+    margin:0;
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:#334}
+  .container{
+    max-width:430px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:18px}
+  .header{
+    background:var(--card);
+    border-radius:22px;
+    padding:20px 18px;
+    text-align:center;
+    box-shadow:0 8px 32px rgba(0,0,0,.08);
+    margin-bottom:14px}
+  .logo{
+    width:82px;
+    height:82px;
+    margin:0 auto 10px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:linear-gradient(135deg,#add4af,#5e7463);
+    color:#fff;
+    font-size:34px;
+    font-weight:800}
+  .logo::before{
+    content:"🌱"}
+  .app-title{
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:.2px;
+    color:#123}
+  .app-subtitle{
+    opacity:.8;
+    font-size:13px}
+
+  .screen{
+    display:none;
+    background:var(--card);
+    border-radius:22px;
+    padding:20px;
+    box-shadow:0 8px 32px rgba(0,0,0,.1);
+    flex:1;
+    min-height:68vh;
+    overflow:auto}
+  .screen.active{
+    display:block;
+    animation:fade .2s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .screen-title{
+    margin:6px 0 12px;
+    font-weight:700;
+    font-size:22px;
+    color:#123;
+    text-align:center}
+  .welcome-text{
+    opacity:.9;
+    text-align:center;
+    margin-bottom:14px}
+
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:100%;
+    border:0;
+    border-radius:16px;
+    padding:14px 16px;
+    font-size:16px;
+    cursor:pointer;
+    transition:.2s}
+  .btn-primary{
+    background:var(--brand);
+    color:#fff}
+  .btn-primary:hover{
+    background:var(--brand-2);
+    transform:translateY(-1px)}
+  .btn-secondary{
+    background:#fff;
+    border:2px solid var(--stroke);
+    color:#444}
+  .btn-secondary:hover{
+    border-color:var(--brand);
+    color:var(--brand)}
+  .btn-ghost{
+    background:transparent;
+    color:#173;
+    border:0}
+  .row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px}
+  .back{
+    margin:-6px 0 8px}
+  .form-group{
+    margin:10px 0}
+  .form-group label{
+    display:block;
+    font-weight:600;
+    margin-bottom:6px;
+    color:#123}
+  .form-group input,.form-group select,.form-group textarea{
+    width:100%;
+    background:#fff;
+    border:2px solid var(--stroke);
+    border-radius:14px;
+    padding:12px 14px;
+    font-size:15px
+  }
+  .form-group textarea{
+    min-height:88px;
+    resize:vertical}
+  .hint{
+    font-size:12px;
+    color:#456;
+    opacity:.8;
+    margin-top:4px}
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:#fff;
+    border:2px solid var(--stroke);
+    padding:8px 12px;
+    border-radius:999px;
+    font-size:13px;
+    margin:6px 6px 0 0}
+  .grid{
+    display:grid;
+    gap:10px}
+  .grid-3{
+    grid-template-columns:repeat(3,1fr)}
+  .card{
+    background:#fff;
+    border:2px solid var(--stroke);
+    border-radius:16px;
+    padding:12px}
+  .card.selected{
+    border-color:#5aa161;
+    background:#f3fbf3}
+  .vehicle-card{
+    cursor:pointer}
+  .list{
+    display:grid;
+    gap:10px;
+    margin-top:6px}
+  .summary{
+    display:grid;
+    gap:12px}
+  .kpi{
+    background:#fff;
+    border:2px solid var(--stroke);
+    border-radius:16px;
+    padding:12px}
+  .kpi .num{
+    font-weight:800;
+    font-size:22px}
+  .muted{
+    opacity:.75}
+  .foot{
+    font-size:12px;
+    opacity:.7;
+    text-align:center;
+    margin:10px 0 0}
+  .divider{
+    height:1px;
+    background:#e6e6e6;
+    margin:10px 0}
+  .pill{
+    padding:6px 10px;
+    border-radius:999px;
+    background:#fff;
+    border:1px solid #dfe5df;
+    font-size:12px;
+    display:inline-block}
+  .rank{
+    font-weight:800}
+  .img-preview{
+    width:100%;
+    max-height:200px;
+    object-fit:cover;
+    border-radius:12px;
+    border:2px solid var(--stroke);
+    display:none;
+    margin-top:6px}
+  .welcome-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 18px; /* ระยะห่างระหว่างปุ่ม 20px */
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="app-title">CARBON MAN</div>
+    <div class="app-subtitle">ระบบติดตามคาร์บอนฟุตปริ้นต์ ภายในมหาวิทยาลัย</div>
+  </div>
+
+  <!-- Welcome -->
+  <section id="welcome" class="screen active">
+  <p class="welcome-text">เข้าสู่หน้าแอปพลิเคชัน</p>
+  <div class="welcome-buttons">
+    <button class="btn btn-primary" onclick="show('login')">เข้าสู่ระบบ</button>
+    <button class="btn btn-secondary" onclick="show('signup1')">สมัครสมาชิก</button>
+  </div>
+</section>
+
+</style>
+
+  <!-- Login -->
+  <section id="login" class="screen">
+    <button class="btn btn-ghost back" onclick="show('welcome')">← กลับ</button>
+    <h2 class="screen-title">เข้าสู่ระบบ</h2>
+    <form id="loginForm">
+      <div class="form-group">
+        <label>Username หรือ Email</label>
+        <input id="loginEmail" type="email" placeholder="example@domain.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="loginPass" type="password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-primary" type="submit">เข้าสู่ระบบ</button>
+    </form>
+  </section>
+
+  <!-- Signup 1 -->
+  <section id="signup1" class="screen">
+    <button class="btn btn-ghost back" onclick="show('welcome')">← กลับ</button>
+    <h2 class="screen-title">สมัครสมาชิก</h2>
+    <form id="signupStep1">
+      <div class="form-group"><label>ชื่อ-นามสกุล</label><input id="fullName" required></div>
+      <div class="row">
+        <div class="form-group">
+          <label>เพศ</label>
+          <select id="gender" required>
+            <option value="">เลือก</option><option value="ชาย">ชาย</option>
+            <option value="หญิง">หญิง</option><option value="เพศทางเลือก">เพศทางเลือก</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>อายุ</label>
+          <select id="age" required>
+            <option value="">เลือกช่วงอายุ</option>
+            <option>18–25</option><option>26–35</option><option>35+</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>อาชีพ</label>
+        <select id="occupation" required>
+          <option value="">เลือกอาชีพ</option>
+          <option>นักศึกษา</option>
+          <option>อาจารย์</option>
+          <option>บุคลากรภายในมหาวิทยาลัย</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>คณะ/สังกัด</label>
+        <select id="faculty" required>
+          <option value="">เลือกคณะ/สังกัด</option>
+          <option>คณะดนตรีและการแสดง</option>
+          <option>คณะแพทย์</option>
+          <option>คณะโลจิสติกส์</option>
+          <option>คณะวิทยาศาสตร์การกีฬา</option>
+          <option>คณะศึกษาศาสตร์</option>
+          <option>วิทยาลัยนานาชาติ</option>
+          <option>คณะเภสัชศาสตร์</option>
+          <option>คณะมนุษยศาสตร์และสังคมศาสตร์</option>
+          <option>คณะวิทยาการสารสนเทศ</option>
+          <option>คณะวิศวกรรมศาสตร์</option>
+          <option>คณะสาธารณสุขศาสตร์</option>
+          <option>คณะพยาบาลศาสตร์</option>
+          <option>คณะรัฐศาสตร์และนิติศาสตร์</option>
+          <option>คณะวิทยาศาสตร์</option>
+          <option>คณะศิลปกรรมศาสตร์</option>
+          <option>คณะสหเวชศาสตร์</option>
+          <option>คณะบริหารธุรกิจ</option>
+          <option>บัณฑิตวิทยาลัย</option>
+        </select>
+      </div>
+      <button class="btn btn-primary">ถัดไป</button>
+    </form>
+  </section>
+
+  <!-- Signup 2 -->
+  <section id="signup2" class="screen">
+    <button class="btn btn-ghost back" onclick="show('signup1')">← กลับ</button>
+    <h2 class="screen-title">สมัครสมาชิก</h2>
+    <form id="signupStep2">
+      <div class="form-group"><label>อีเมล</label><input id="suEmail" type="email" required></div>
+      <div class="row">
+        <div class="form-group"><label>รหัสผ่าน</label><input id="suPass" type="password" required></div>
+        <div class="form-group"><label>ยืนยันรหัสผ่าน</label><input id="suPass2" type="password" required></div>
+      </div>
+      <button class="btn btn-primary">สมัครสมาชิก</button>
+    </form>
+  </section>
+
+  <!-- Main -->
+  <section id="main" class="screen">
+    <h2 class="screen-title">หน้าหลัก</h2>
+    <div class="grid">
+      <button class="btn btn-primary" onclick="show('travel')">🗺️ แผนที่ / การเดินทาง</button>
+      <button class="btn btn-primary" onclick="show('water')">💧 ค่าน้ำ</button>
+      <button class="btn btn-primary" onclick="show('electric')">⚡ ค่าไฟ</button>
+      <div class="row">
+        <button class="btn btn-secondary" onclick="show('summary')">📊 สรุปคาร์บอน</button>
+        <button class="btn btn-secondary" onclick="show('offset')">🌳 การชดเชย</button>
+      </div>
+    </div>
+    <p class="foot">ข้อมูลทั้งหมดถูกเก็บแบบออฟไลน์ในเครื่องของคุณ (localStorage)</p>
+  </section>
+
+  <!-- Travel / Vehicle -->
+  <section id="travel" class="screen">
+    <button class="btn btn-ghost back" onclick="show('main')">← กลับ</button>
+    <h2 class="screen-title">เลือกยานพาหนะ & ระยะทาง</h2>
+    <div class="list" id="vehicleList"></div>
+    <div class="form-group">
+      <label>ระยะทางการเดินทางวันนี้ (กม.)</label>
+      <input id="travelKm" type="number" step="0.01" placeholder="ตัวอย่าง 12.5">
+      <div class="hint">เลือกยานพาหนะด้านบน แล้วกรอกระยะทางทั้งหมดที่เดินทางวันนี้</div>
+    </div>
+    <div class="divider"></div>
+    <h3 style="margin:6px 0 6px">ตัวช่วยจับระยะ (ทดลอง)</h3>
+    <div class="grid">
+      <button class="btn btn-secondary" onclick="startGPS()">เริ่มจับระยะด้วย GPS</button>
+      <button class="btn btn-secondary" onclick="stopGPS()">หยุด & บันทึก</button>
+    </div>
+    <div class="chip"><span id="gpsStatus">สถานะ: ปิด</span></div>
+    <div class="chip">ระยะสะสม: <b><span id="gpsKm">0</span> กม.</b></div>
+
+    <div class="divider"></div>
+    
+    <!-- 📍 ตรงนี้คือแผนที่ -->
+    <div id="map" style="width:100%;height:300px;margin-bottom:10px;border-radius:16px;"></div>
+    <div class="list" id="vehicleList"></div>
+    <input id="distance" type="number" placeholder="ระยะทาง (กม.)" class="input" />
+   <button class="btn btn-primary" onclick="saveTravel()">บันทึกการเดินทาง</button>
+  </section>
+  
+  <!-- Water -->
+  <section id="water" class="screen">
+    <button class="btn btn-ghost back" onclick="show('main')">← กลับ</button>
+    <h2 class="screen-title">ค่าน้ำ</h2>
+    <div class="form-group">
+      <label>ปริมาณน้ำที่ใช้/เดือน (m³)</label>
+      <input id="waterM3" type="number" step="0.01" placeholder="เช่น 6">
+    </div>
+    <div class="form-group">
+      <label>ประเภทการใช้งาน</label>
+      <select id="waterType">
+        <option>หอพัก</option><option>หอพักบุคลากร/อาจารย์</option><option>อาคารเรียน</option>
+        <option>ห้องสมุด</option><option>ศูนย์คอมพิวเตอร์</option><option>ห้องปฏิบัติ/แลป</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveWater()">บันทึกค่าน้ำ</button>
+  </section>
+
+  <!-- Electricity -->
+  <section id="electric" class="screen">
+    <button class="btn btn-ghost back" onclick="show('main')">← กลับ</button>
+    <h2 class="screen-title">ค่าไฟ: ระบุชั่วโมงที่ใช้/วัน</h2>
+    <div id="applianceList" class="grid"></div>
+    <div class="divider"></div>
+    <button class="btn btn-primary" onclick="saveElectric()">บันทึกค่าไฟ</button>
+    <p class="hint">ระบบจะคำนวณ kWh จากกำลังไฟฟ้า (W) × ชั่วโมง ÷ 1000 และคิด CO₂e ต่อ kWh</p>
+  </section>
+
+  <!-- Offset -->
+  <section id="offset" class="screen">
+    <button class="btn btn-ghost back" onclick="show('main')">← กลับ</button>
+    <h2 class="screen-title">การชดเชย/การลดคาร์บอน</h2>
+
+    <h3>เดิน/ปั่นจักรยาน</h3>
+    <div class="row">
+      <button class="btn btn-secondary" onclick="startWalk()">เริ่มเดิน/ปั่น (GPS)</button>
+      <button class="btn btn-secondary" onclick="stopWalk()">หยุด & บันทึก</button>
+    </div>
+    <div class="chip">ระยะวันนี้: <b><span id="walkKm">0</span> กม.</b></div>
+    <div class="form-group">
+      <label>หรือกรอกระยะเอง (กม.)</label>
+      <input id="manualWalk" type="number" step="0.01" placeholder="เช่น 3.2">
+    </div>
+    <div class="form-group">
+      <label>ถือว่าแทนการใช้พาหนะ</label>
+      <select id="offsetMode">
+        <option value="smallCar">รถเก๋งเล็ก (เบนซิน)</option>
+        <option value="motorbikeSmall">มอเตอร์ไซค์เล็ก</option>
+        <option value="bus">รถบัส/รถเมล์</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="saveOffsetWalk()">บันทึกการเดิน/ปั่น</button>
+
+    <div class="divider"></div>
+    <h3>ปลูกต้นไม้</h3>
+    <div class="row">
+      <div class="form-group"><label>จำนวนที่ปลูก (ต้น)</label><input id="trees" type="number" min="1" value="1"></div>
+      <div class="form-group"><label>ชนิด/ชื่อ</label><input id="treeName" placeholder="เช่น ต้นประดู่"></div>
+    </div>
+    <div class="form-group">
+      <label>อัปโหลดรูปต้นไม้</label>
+      <input id="treeImg" type="file" accept="image/*" onchange="previewTree(event)">
+      <img id="treePreview" class="img-preview" alt="">
+    </div>
+    <button class="btn btn-primary" onclick="saveTree()">บันทึกการปลูกต้นไม้</button>
+  </section>
+
+  <!-- Summary -->
+  <section id="summary" class="screen">
+    <button class="btn btn-ghost back" onclick="show('main')">← กลับ</button>
+    <h2 class="screen-title">สรุปคาร์บอนฟุตปริ้นต์ของคุณ</h2>
+
+    <div class="summary">
+      <div class="kpi">
+        <div class="muted">รวมวันนี้</div>
+        <div class="num"><span id="todayTotal">0</span> kgCO₂e</div>
+        <div class="muted"><span id="todayBreak"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="muted">เฉลี่ย 7 วันที่ผ่านมา</div>
+        <div class="num"><span id="avg7">0</span> kgCO₂e/วัน</div>
+        <div>แรงก์กิ้งวันนี้: <span class="rank" id="rankTag">-</span> <span class="pill" id="rankHint"></span></div>
+      </div>
+      <div class="kpi">
+        <div class="muted">คาร์บอนที่ชดเชยสะสม</div>
+        <div class="num"><span id="offsetTotal">0</span> kgCO₂e</div>
+        <div class="muted">เดิน/ปั่น + ปลูกต้นไม้ (เฉลี่ย/เดือน)</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3>ประวัติรายวัน (30 วัน)</h3>
+    <div id="history" class="list"></div>
+  </section>
+
+</div>
+<script>
+let map, marker;
+
+function initMap() {
+  // ค่าเริ่มต้น (กรุงเทพ)
+  const center = { lat: 13.736717, lng: 100.523186 };
+  map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 15,
+    center: center,
+  });
+
+  marker = new google.maps.Marker({
+    position: center,
+    map: map,
+    title: "ตำแหน่งของคุณ",
+  });
+
+  // ติดตามตำแหน่งแบบ real-time
+  if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        const newPos = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+        };
+        marker.setPosition(newPos);
+        map.setCenter(newPos);
+      },
+      (err) => {
+        alert("❌ ไม่สามารถใช้ GPS: " + err.message);
+      },
+      { enableHighAccuracy: true, maximumAge: 0 }
+    );
+  } else {
+    alert("เบราว์เซอร์ไม่รองรับ GPS");
+  }
+}
+</script>
+
+<!-- โหลด Google Maps API -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyC9-0Lv_Fta9VhdGchkptII0ypmY31QdfM&callback=initMap"></script>
+<script>
+/* ============================
+   CONSTANTS (ปรับได้)
+============================ */
+const CONSTANTS = {
+  // kg CO2e ต่อกม. ต่อคน (ประมาณ)
+  vehicleEF: {
+    smallCar: 0.192,
+    bigCar: 0.255,
+    SUV: 0.24,
+    pickupOld: 0.30,
+    pickupNew: 0.27,
+    van: 0.28,
+    taxi: 0.18,     // LPG/NGV โดยประมาณ
+    bus: 0.105,     // ต่อผู้โดยสาร-กม.
+    EV: 0.00,       // tailpipe = 0 (ค่าไฟไปคำนวณในส่วนไฟฟ้า)
+    hybrid: 0.12,
+    motorbikeBig: 0.15,
+    motorbikeEV: 0.00,
+    motorbikeSmall: 0.10
+  },
+  // น้ำ: kg CO2e ต่อ m3 (เฉลี่ยการผลิต/สูบจ่าย)
+  waterEF: 0.34,
+  // ไฟฟ้า: kg CO2e ต่อ kWh (ค่า Grid โดยประมาณ)
+  elecEF: 0.51,
+  // อัตราดูดซับ CO2e ต้นไม้ (กก./ปี) → เราคิดเครดิตเฉลี่ย 0.83 กก./เดือน
+  treePerYear: 10
+};
+// อุปกรณ์ไฟฟ้า (กำลังวัตต์โดยประมาณ)
+const APPLIANCES = [
+  { key:'phone', name:'โทรศัพท์มือถือ', watt:8 },
+  { key:'laptop', name:'โน้ตบุ๊ค/แท็บเล็ต', watt:45 },
+  { key:'fan', name:'พัดลม', watt:60 },
+  { key:'iron', name:'เตารีด', watt:1000 },
+  { key:'kettle', name:'กาต้มน้ำร้อน', watt:1500 },
+  { key:'washer', name:'เครื่องซักผ้า', watt:500 },
+  { key:'microwave', name:'หม้อหุงข้าว/ไมโครเวฟ', watt:1000 },
+  { key:'printer', name:'เครื่องพิมพ์/ถ่ายเอกสาร', watt:50 },
+  { key:'projector', name:'โปรเจกเตอร์/จอภาพ', watt:200 },
+  { key:'tv', name:'ทีวี', watt:120 },
+  { key:'desktop', name:'คอมพิวเตอร์ตั้งโต๊ะ', watt:220 }
+];
+// ยานพาหนะ
+const VEHICLES = [
+  ['smallCar','รถเก๋งขนาดเล็ก (เบนซิน)'],
+  ['bigCar','รถเก๋งขนาดใหญ่ (เบนซิน)'],
+  ['SUV','SUV / ที่นั่งสูง (เบนซิน)'],
+  ['pickupOld','กระบะเก่า (ดีเซล)'],
+  ['pickupNew','กระบะใหม่ (ดีเซล)'],
+  ['van','รถตู้/หลายที่นั่ง (ดีเซล)'],
+  ['taxi','แท็กซี่/โดยสาร (LPG/NGV)'],
+  ['bus','รถเมล์/บัส'],
+  ['EV','รถไฟฟ้า EV'],
+  ['hybrid','ไฮบริด'],
+  ['motorbikeBig','มอเตอร์ไซค์ใหญ่'],
+  ['motorbikeEV','มอเตอร์ไซค์ไฟฟ้า'],
+  ['motorbikeSmall','มอเตอร์ไซค์เล็ก']
+];
+
+/* ============================
+   STATE & STORAGE
+============================ */
+const store = {
+  get(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch{return def} },
+  set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+};
+const todayKey = () => 'log-'+ new Date().toISOString().slice(0,10); // yyyy-mm-dd
+function pushDay(delta){ // อ่านหรือสร้าง log ของวัน
+  const k = todayKey();
+  const base = { travel:[], water:null, electric:{}, offsets:[], trees:[], total:0 };
+  const day = store.get(k, base);
+  if(delta){ Object.assign(day, delta); }
+  store.set(k, day);
+  return day;
+}
+
+/* ============================
+   NAVIGATION
+============================ */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='summary') renderSummary();
+  if(id==='electric') renderAppliances();
+  if(id==='travel') renderVehicles();
+}
+window.show = show;
+
+/* ============================
+   AUTH (localStorage แบบง่าย)
+============================ */
+let tempProfile = {};
+document.getElementById('signupStep1').addEventListener('submit', e=>{
+  e.preventDefault();
+  tempProfile = {
+    fullName: $('#fullName').value,
+    gender: $('#gender').value,
+    age: $('#age').value,
+    occupation: $('#occupation').value,
+    faculty: $('#faculty').value
+  };
+  show('signup2');
+});
+document.getElementById('signupStep2').addEventListener('submit', e=>{
+  e.preventDefault();
+  const email = $('#suEmail').value.trim();
+  const p1 = $('#suPass').value, p2 = $('#suPass2').value;
+  if(p1!==p2) return alert('รหัสผ่านไม่ตรงกัน');
+  const user = {...tempProfile, email, password:p1, createdAt:Date.now()};
+  store.set('carbonUser', user);
+  alert('สมัครสมาชิกสำเร็จ ✅');
+  show('main');
+});
+document.getElementById('loginForm').addEventListener('submit', e=>{
+  e.preventDefault();
+  const email=$('#loginEmail').value.trim(), pass=$('#loginPass').value;
+  const u=store.get('carbonUser');
+  if(u && u.email===email && u.password===pass){
+    alert('เข้าสู่ระบบสำเร็จ ✅'); show('main');
+  }else alert('อีเมลหรือรหัสผ่านไม่ถูกต้อง');
+});
+
+/* ============================
+   TRAVEL & GPS
+============================ */
+let selectedVehicle=null;
+function renderVehicles(){
+  const wrap = $('#vehicleList'); wrap.innerHTML='';
+  VEHICLES.forEach(([key,label])=>{
+    const div = document.createElement('div');
+    div.className = 'card vehicle-card'+(selectedVehicle===key?' selected':'');
+    div.textContent = label;
+    div.onclick = ()=>{ selectedVehicle=key; renderVehicles(); };
+    wrap.appendChild(div);
+  });
+}
+function saveTravel(){
+  const km = +$('#travelKm').value || 0;
+  if(!selectedVehicle) return alert('กรุณาเลือกยานพาหนะ');
+  if(km<=0) return alert('กรุณาระบุระยะทางเป็นกิโลเมตร');
+  const ef = CONSTANTS.vehicleEF[selectedVehicle];
+  const co2 = +(km*ef).toFixed(3);
+  const day = pushDay();
+  day.travel.push({vehicle:selectedVehicle, km, co2});
+  store.set(todayKey(), day);
+  alert(`บันทึกแล้ว (+${co2} kgCO₂e)`);
+  $('#travelKm').value='';
+  show('main');
+}
+
+/* GPS measure simple */
+let watchId=null, lastPos=null, gpsSum=0;
+function startGPS(){
+  if(!('geolocation' in navigator)) return alert('เบราว์เซอร์ไม่รองรับ GPS');
+  gpsSum=0; lastPos=null;
+  $('#gpsKm').textContent='0'; $('#gpsStatus').textContent='สถานะ: กำลังจับระยะ…';
+  watchId=navigator.geolocation.watchPosition(p=>{
+    const {latitude,longitude} = p.coords;
+    if(lastPos){
+      const d = haversine(lastPos.lat,lastPos.lon, latitude,longitude);
+      gpsSum += d;
+      $('#gpsKm').textContent = gpsSum.toFixed(3);
+    }
+    lastPos={lat:latitude,lon:longitude};
+  }, err=>{ alert('ไม่สามารถใช้ GPS: '+err.message); }, {enableHighAccuracy:true,maximumAge:1000});
+}
+function stopGPS(){
+  if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; }
+  $('#gpsStatus').textContent='สถานะ: ปิด';
+  if(gpsSum>0){ $('#travelKm').value = (+$('#travelKm').value||0) + +gpsSum.toFixed(3); }
+}
+
+/* ============================
+   ELECTRICITY
+============================ */
+function renderAppliances(){
+  const wrap = $('#applianceList'); wrap.innerHTML='';
+  APPLIANCES.forEach(ap=>{
+    const item=document.createElement('div');
+    item.className='card';
+    item.innerHTML=`
+      <div style="font-weight:700">${ap.name}</div>
+      <div class="muted">กำลังโดยประมาณ: ${ap.watt} W</div>
+      <div class="form-group" style="margin-top:8px">
+        <label>ชั่วโมงที่ใช้ต่อวัน</label>
+        <input type="number" step="0.1" min="0" id="hrs-${ap.key}" placeholder="เช่น 1.5">
+      </div>
+    `;
+    wrap.appendChild(item);
+  });
+}
+function saveElectric(){
+  const data={}, kwhs=[];
+  APPLIANCES.forEach(ap=>{
+    const hrs = +($('#hrs-'+ap.key).value||0);
+    if(hrs>0){
+      const kwh = ap.watt*hrs/1000;
+      data[ap.key] = {hrs,kwh:+kwh.toFixed(3)};
+      kwhs.push(kwh);
+    }
+  });
+  const day = pushDay();
+  day.electric = data;
+  store.set(todayKey(), day);
+  const totalKwh = kwhs.reduce((a,b)=>a+b,0);
+  const co2 = +(totalKwh*CONSTANTS.elecEF).toFixed(3);
+  alert(`บันทึกแล้ว: ${totalKwh.toFixed(2)} kWh ≈ ${co2} kgCO₂e/วัน`);
+  show('main');
+}
+
+/* ============================
+   WATER
+============================ */
+function saveWater(){
+  const m3 = +($('#waterM3').value||0);
+  const type = $('#waterType').value;
+  if(m3<=0) return alert('กรุณาระบุปริมาณน้ำที่ใช้/เดือน');
+  const day = pushDay();
+  day.water = { m3, type };
+  store.set(todayKey(), day);
+  const perDay = m3/30;
+  const co2 = +(perDay*CONSTANTS.waterEF).toFixed(3);
+  alert(`บันทึกแล้ว: ${perDay.toFixed(2)} m³/วัน ≈ ${co2} kgCO₂e/วัน`);
+  show('main');
+}
+
+/* ============================
+   OFFSETS (เดิน/ปั่น + ต้นไม้)
+============================ */
+let walkWatch=null, walkLast=null, walkSum=0;
+function startWalk(){
+  if(!('geolocation' in navigator)) return alert('เบราว์เซอร์ไม่รองรับ GPS');
+  walkSum=0; walkLast=null; $('#walkKm').textContent='0';
+  walkWatch=navigator.geolocation.watchPosition(p=>{
+    const {latitude,longitude} = p.coords;
+    if(walkLast){
+      const d = haversine(walkLast.lat,walkLast.lon, latitude,longitude);
+      walkSum += d; $('#walkKm').textContent = walkSum.toFixed(3);
+    }
+    walkLast={lat:latitude,lon:longitude};
+  }, err=>alert('GPS ล้มเหลว: '+err.message), {enableHighAccuracy:true,maximumAge:1000});
+}
+function stopWalk(){
+  if(walkWatch!==null){ navigator.geolocation.clearWatch(walkWatch); walkWatch=null; }
+  if(walkSum>0){ $('#manualWalk').value = (+$('#manualWalk').value||0) + +walkSum.toFixed(3); }
+}
+function saveOffsetWalk(){
+  const km = +($('#manualWalk').value||0);
+  if(km<=0) return alert('ใส่ระยะทางก่อนค่ะ');
+  const mode = $('#offsetMode').value;
+  const ef = CONSTANTS.vehicleEF[mode] || 0.15;
+  const saved = +(km*ef).toFixed(3);
+  const day = pushDay();
+  day.offsets.push({ type:'walk', km, mode, saved });
+  store.set(todayKey(), day);
+  alert(`บันทึกแล้ว: ชดเชย -${saved} kgCO₂e`);
+  $('#manualWalk').value=''; $('#walkKm').textContent='0';
+  show('main');
+}
+// ต้นไม้
+function previewTree(ev){
+  const file=ev.target.files?.[0]; if(!file) return;
+  const url=URL.createObjectURL(file);
+  $('#treePreview').src=url; $('#treePreview').style.display='block';
+}
+function saveTree(){
+  const n = +($('#trees').value||0); if(n<=0) return alert('ใส่จำนวนต้นไม้');
+  const name = $('#treeName').value||'ไม่ระบุ';
+  const monthly = CONSTANTS.treePerYear/12; // กก./เดือน/ต้น
+  const credit = +(n*monthly).toFixed(3);
+  const imgInput = $('#treeImg');
+  let imgData=null;
+  const file = imgInput.files?.[0];
+  if(file){
+    const reader=new FileReader();
+    reader.onload=()=>{
+      imgData=reader.result;
+      pushTree();
+    };
+    reader.readAsDataURL(file);
+  }else{
+    pushTree();
+  }
+  function pushTree(){
+    const day = pushDay();
+    day.trees.push({ n, name, credit, img: imgData });
+    store.set(todayKey(), day);
+    alert(`บันทึกแล้ว: เครดิตชดเชยโดยเฉลี่ย/เดือน ≈ -${credit} kgCO₂e`);
+    // reset
+    $('#trees').value=1; $('#treeName').value=''; $('#treeImg').value=''; $('#treePreview').style.display='none';
+    show('main');
+  }
+}
+
+/* ============================
+   SUMMARY / RANK
+============================ */
+function calcToday(){
+  const d = store.get(todayKey(), null);
+  if(!d) return {travel:0, water:0, electric:0, offset:0, total:0};
+
+  // travel
+  const travel = (d.travel||[]).reduce((sum,t)=>sum+t.co2,0);
+
+  // water -> day co2
+  let water = 0;
+  if(d.water?.m3){ water = (d.water.m3/30) * CONSTANTS.waterEF; }
+
+  // electric
+  let kwh=0; Object.values(d.electric||{}).forEach(v=>kwh+=v.kwh||0);
+  const electric = kwh * CONSTANTS.elecEF;
+
+  // offsets
+  const offWalk = (d.offsets||[]).reduce((a,b)=>a+b.saved,0);
+  const offTree = (d.trees||[]).reduce((a,b)=>a+b.credit,0); // เฉลี่ย/เดือน
+  const offset = offWalk + (offTree/30); // แปลงเป็นเครดิตต่อวันประมาณ
+  const total = Math.max(0, travel + water + electric - offset);
+
+  return {
+    travel:+travel.toFixed(3),
+    water:+water.toFixed(3),
+    electric:+electric.toFixed(3),
+    offset:+offset.toFixed(3),
+    total:+total.toFixed(3)
+  };
+}
+function avgLast7(){
+  let sum=0, days=0;
+  for(let i=0;i<7;i++){
+    const date=new Date(); date.setDate(date.getDate()-i);
+    const k='log-'+date.toISOString().slice(0,10);
+    const d=store.get(k,null);
+    if(d){
+      // รับผลรวมวันนั้น
+      let t=0;
+      (d.travel||[]).forEach(v=>t+=v.co2);
+      if(d.water?.m3) t += (d.water.m3/30)*CONSTANTS.waterEF;
+      let kwh=0; Object.values(d.electric||{}).forEach(v=>kwh+=v.kwh||0);
+      t += kwh*CONSTANTS.elecEF;
+      const offWalk=(d.offsets||[]).reduce((a,b)=>a+b.saved,0);
+      const offTree=(d.trees||[]).reduce((a,b)=>a+b.credit,0);
+      t -= offWalk + (offTree/30);
+      sum += Math.max(0,t);
+      days++;
+    }
+  }
+  return days? +(sum/days).toFixed(3):0;
+}
+function renderSummary(){
+  const t = calcToday();
+  $('#todayTotal').textContent=t.total.toFixed(2);
+  $('#todayBreak').textContent=`เดินทาง ${t.travel} • น้ำ ${t.water} • ไฟฟ้า ${t.electric} • หักชดเชย ${t.offset}`;
+
+  // rank vs avg7
+  const avg7 = avgLast7();
+  $('#avg7').textContent=avg7.toFixed(2);
+  let rank='ปกติ', hint='ใกล้ค่าเฉลี่ยของคุณ';
+  if(avg7===0 && t.total>0){ rank='เริ่มบันทึก'; hint='วันนี้มีข้อมูลวันแรก'; }
+  else if(t.total <= avg7*0.7){ rank='ประหยัดมาก'; hint='ดีกว่า 30%+ เมื่อเทียบกับ 7 วัน'; }
+  else if(t.total <= avg7*0.9){ rank='ประหยัด'; hint='ดีกว่าค่าเฉลี่ยเล็กน้อย'; }
+  else if(t.total <= avg7*1.1){ rank='ปกติ'; hint='ใกล้เคียงค่าเฉลี่ย'; }
+  else if(t.total <= avg7*1.4){ rank='ใช้มากขึ้น'; hint='สูงกว่าค่าเฉลี่ย'; }
+  else { rank='ใช้มากมาก'; hint='สูงกว่าค่าเฉลี่ยมาก'; }
+  $('#rankTag').textContent=rank; $('#rankHint').textContent=hint;
+
+  // offset total (walk + tree monthly credit sum)
+  const allKeys = Object.keys(localStorage).filter(k=>k.startsWith('log-'));
+  let off=0;
+  allKeys.forEach(k=>{
+    const d=store.get(k,{});
+    off += (d.offsets||[]).reduce((a,b)=>a+b.saved,0);
+    off += (d.trees||[]).reduce((a,b)=>a+b.credit,0); // รายเดือนรวม
+  });
+  $('#offsetTotal').textContent = off.toFixed(2);
+
+  // history
+  const list = $('#history'); list.innerHTML='';
+  const today=new Date();
+  for(let i=0;i<30;i++){
+    const date=new Date(); date.setDate(today.getDate()-i);
+    const key='log-'+date.toISOString().slice(0,10);
+    const d=store.get(key,null);
+    if(!d) continue;
+    const dt=key.slice(4);
+    // รวมของวัน i
+    const tday = (()=>{ 
+      let t=0;
+      (d.travel||[]).forEach(v=>t+=v.co2);
+      if(d.water?.m3) t += (d.water.m3/30)*CONSTANTS.waterEF;
+      let kwh=0; Object.values(d.electric||{}).forEach(v=>kwh+=v.kwh||0);
+      t += kwh*CONSTANTS.elecEF;
+      const offWalk=(d.offsets||[]).reduce((a,b)=>a+b.saved,0);
+      const offTree=(d.trees||[]).reduce((a,b)=>a+b.credit,0);
+      t -= offWalk + (offTree/30);
+      return Math.max(0,t);
+    })();
+    const item=document.createElement('div');
+    item.className='card';
+    item.innerHTML=`<div><b>${dt}</b> — รวม ${tday.toFixed(2)} kgCO₂e</div>
+      <div class="muted">เดินทาง ${ (d.travel||[]).reduce((a,b)=>a+b.co2,0).toFixed(2) } | น้ำ ${ d.water?.m3?((d.water.m3/30)*CONSTANTS.waterEF).toFixed(2):'0.00' } | ไฟฟ้า ${ (Object.values(d.electric||{}).reduce((a,b)=>a+(b.kwh||0),0)*CONSTANTS.elecEF).toFixed(2) } | หักชดเชย ${( ((d.offsets||[]).reduce((a,b)=>a+b.saved,0) + ( (d.trees||[]).reduce((a,b)=>a+b.credit,0) /30) )).toFixed(2) }</div>`;
+    list.appendChild(item);
+  }
+}
+
+/* ============================
+   HELPERS
+============================ */
+function $(sel){ return document.querySelector(sel); }
+function haversine(lat1,lon1,lat2,lon2){
+  const R=6371; // km
+  const toRad = d=>d*Math.PI/180;
+  const dlat=toRad(lat2-lat1), dlon=toRad(lon2-lon1);
+  const a=Math.sin(dlat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dlon/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+
+/* initial render lists */
+renderVehicles();
+renderAppliances();
+</script>
+</body>
+</html>
